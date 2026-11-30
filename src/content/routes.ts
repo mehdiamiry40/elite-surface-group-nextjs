@@ -32,6 +32,11 @@ const RELEASE_DATES = {
    * about, contact, services hub, project planning and project pages.
    */
   multiFormatContentBuild: "2026-11-27",
+  /**
+   * 30 November: the cladding page gained its "Cladding installers in
+   * Adelaide" section. No other route changed.
+   */
+  claddingInstallersSection: "2026-11-30",
 } as const;
 
 /**
@@ -39,10 +44,11 @@ const RELEASE_DATES = {
  *
  * All four were rewritten at length on 25 November, then gained comparison
  * tables, numbered workflows, problem tables, checklists, glossaries and
- * further FAQs in the 27 November multi-format build.
+ * further FAQs in the 27 November multi-format build. The cladding page then
+ * gained its installers section on 30 November.
  */
 const SERVICE_LAST_MODIFIED: Partial<Record<Service["slug"], IsoDate>> = {
-  cladding: RELEASE_DATES.multiFormatContentBuild,
+  cladding: RELEASE_DATES.claddingInstallersSection,
   render: RELEASE_DATES.multiFormatContentBuild,
   hebel: RELEASE_DATES.multiFormatContentBuild,
   walling: RELEASE_DATES.multiFormatContentBuild,

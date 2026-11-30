@@ -424,6 +424,9 @@ const resourceAggregatePaths = [
 // The four service pages carry their own date, separate from the region
 // pages that shared the 25 November build with them.
 const SERVICE_PAGES_CONTENT_BUILD = "2026-11-27";
+// 30 November: the cladding page alone gained its "Cladding installers in
+// Adelaide" section, so it carries a later date than the other three.
+const CLADDING_INSTALLERS_SECTION = "2026-11-30";
 const expectedSitemapDates = new Map([
   // Home renders a curated subset of guides, so unrelated guide changes need
   // not change its editorial date. Its own copy last changed on 27 November.
@@ -432,7 +435,12 @@ const expectedSitemapDates = new Map([
   ["/services/", MULTI_FORMAT_CONTENT_BUILD],
   // All four service pages were rewritten at length on 25 November, then
   // gained tables, workflows, checklists and glossaries on 27 November.
-  ...serviceSlugs.map((slug) => [`/${slug}/`, SERVICE_PAGES_CONTENT_BUILD]),
+  ...serviceSlugs.map((slug) => [
+    `/${slug}/`,
+    slug === "cladding"
+      ? CLADDING_INSTALLERS_SECTION
+      : SERVICE_PAGES_CONTENT_BUILD,
+  ]),
   ["/projects/", MULTI_FORMAT_CONTENT_BUILD],
   ...projectSlugs.map((slug) => [
     `/projects/${slug}/`,
