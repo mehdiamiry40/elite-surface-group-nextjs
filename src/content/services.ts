@@ -112,6 +112,26 @@ export const services: readonly Service[] = [
       "From a single feature elevation to a complete facade, we tailor the installation to the documented design and site conditions. Explore our cladding portfolio, or ask us about combining cladding with render for a contrasting finish.",
     sections: [
       {
+        id: "cladding-installers",
+        heading: "Cladding installers in Adelaide",
+        paragraphs: [
+          "As cladding installers, our part of a project is the installation itself: fixing the selected external wall cladding or facade system to the building, to the manufacturer’s installation guide and the project documents. We do that across Adelaide for new homes, renovations and commercial builds, from a single feature wall to a complete facade.",
+          "On a typical project, the installer’s work covers:",
+        ],
+        bullets: [
+          "Confirming the selected system, the drawings and the installation guide before work starts",
+          "Checking that the wall behind is ready to receive the cladding",
+          "Setting out board or panel lines around every opening",
+          "Installing the membrane, battens and flashings the system requires",
+          "Fixing boards or panels with the fixing type and spacing specified for the product and the site exposure",
+          "Finishing the junctions at windows, doors, corners and adjoining finishes",
+        ],
+        closing: [
+          "We do not design the facade, engineer it or certify it, and we do not remove or handle asbestos. Those roles sit with the project’s designer, engineer and building certifier, and asbestos removal is licensed work.",
+          "On new homes, multi-unit developments and commercial projects we usually work to the builder’s programme, and homeowners renovating directly are welcome too. Quotes are obligation-free and prepared from the project information. Our [project planning page](/project-planning/) lists what is useful to have ready.",
+        ],
+      },
+      {
         id: "facade-or-feature-cladding",
         heading: "Facade installation or feature cladding?",
         navLabel: "Facade installation vs feature cladding",
