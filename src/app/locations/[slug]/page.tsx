@@ -12,14 +12,16 @@ import {
 import { CtaBand } from "@/components/CtaBand";
 import ContactSection from "@/components/ContactSection";
 import RichText from "@/components/RichText";
+import OpenTargetDetails from "@/components/OpenTargetDetails";
+import { PhotoGrid } from "@/components/photos";
 import {
-  FaqList,
+  FaqAccordion,
   ProjectLinks,
-  SectionContents,
   TickList,
 } from "@/components/sections";
 import { BreadcrumbSchema, FAQPageSchema } from "@/components/JsonLd";
 import { bannerImages } from "@/content/pages";
+import { finishGallery } from "@/content/photo-sets";
 import {
   getLocation,
   locationPages,
@@ -125,32 +127,38 @@ function LocationSections({
             className={index % 2 === 0 ? "section section--tint" : "section"}
             aria-labelledby={section.id}
           >
-            <div className="shell prose">
-              <h2 id={section.id}>{section.heading}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
-              ))}
-              {section.bullets ? <TickList items={section.bullets} /> : null}
-              {blocks
-                .filter((block) => !isWide(block))
-                .map((block, blockIndex) => (
-                  <LocationBlockView key={blockIndex} block={block} />
+            {/* Closed by default so the page opens as a list of topics; the
+                copy stays in the document. */}
+            <details className="topic">
+              <summary className="shell prose">
+                <h2 id={section.id}>{section.heading}</h2>
+              </summary>
+              <div className="shell prose topic__body">
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>
+                    <RichText text={paragraph} />
+                  </p>
                 ))}
-              {section.closing?.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
-              ))}
-            </div>
-            {wideBlocks.length > 0 ? (
-              <div className="shell block-wide">
-                {wideBlocks.map((block, blockIndex) => (
-                  <LocationBlockView key={blockIndex} block={block} />
+                {section.bullets ? <TickList items={section.bullets} /> : null}
+                {blocks
+                  .filter((block) => !isWide(block))
+                  .map((block, blockIndex) => (
+                    <LocationBlockView key={blockIndex} block={block} />
+                  ))}
+                {section.closing?.map((paragraph) => (
+                  <p key={paragraph}>
+                    <RichText text={paragraph} />
+                  </p>
                 ))}
               </div>
-            ) : null}
+              {wideBlocks.length > 0 ? (
+                <div className="shell block-wide topic__body">
+                  {wideBlocks.map((block, blockIndex) => (
+                    <LocationBlockView key={blockIndex} block={block} />
+                  ))}
+                </div>
+              ) : null}
+            </details>
           </section>
         );
       })}
@@ -182,6 +190,7 @@ export default async function LocationPage({ params }: PageProps) {
         ]}
       />
       <FAQPageSchema faqs={location.faqs} />
+      <OpenTargetDetails />
       <PageBanner
         title={location.bannerTitle}
         image={bannerImages[`/locations/${location.slug}`] ?? bannerImages["/locations"]}
@@ -192,42 +201,49 @@ export default async function LocationPage({ params }: PageProps) {
       />
 
       <section className="section" aria-labelledby="location-intro">
-        <div className="shell prose">
-          <h2 id="location-intro">{location.introHeading}</h2>
-          {location.intro.map((paragraph) => (
-            <p key={paragraph}>
-              <RichText text={paragraph} />
-            </p>
-          ))}
-          <p>{location.servicesLead}</p>
-          <p>
-            Planning a building facade? Our{" "}
-            <Link href="/cladding/">
-              facade and cladding installation in Adelaide
-            </Link>{" "}
-            page explains how we approach the system, the substrate and the
-            junction details.
-          </p>
-          <ul className="plain-link-list service-chips">
-            {services.map((service) => (
-              <li key={service.slug}>
-                <Link href={`/${service.slug}/`}>
-                  {service.name} in {location.areaPhrase}
-                </Link>
-              </li>
+        <div className="shell service-lead">
+          <div className="prose">
+            <h2 id="location-intro">{location.introHeading}</h2>
+            {location.intro.map((paragraph) => (
+              <p key={paragraph}>
+                <RichText text={paragraph} />
+              </p>
             ))}
-          </ul>
-          <SectionContents
-            sections={location.sections}
-            extra={[
-              { id: "location-guides", label: `${location.name} guides` },
-              { id: "location-faqs", label: `${location.name} FAQs` },
-            ]}
+            <p>{location.servicesLead}</p>
+            <p>
+              Planning a building facade? Our{" "}
+              <Link href="/cladding/">
+                facade and cladding installation in Adelaide
+              </Link>{" "}
+              page explains how we approach the system, the substrate and the
+              junction details.
+            </p>
+            <ul className="plain-link-list service-chips">
+              {services.map((service) => (
+                <li key={service.slug}>
+                  <Link href={`/${service.slug}/`}>
+                    {service.name} in {location.areaPhrase}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <PhotoGrid
+            tiles={finishGallery.slice(0, 3)}
+            layout="trio"
+            sizes="(max-width: 899px) 100vw, 50vw"
           />
         </div>
       </section>
 
-      <LocationSections sections={location.sections} />
+      <div className="topic-stack">
+        <div className="shell">
+          <p className="topic-stack__lead">
+            {location.name} in detail. Open a topic to read it.
+          </p>
+        </div>
+        <LocationSections sections={location.sections} />
+      </div>
 
       <section
         className={guidesTinted ? "section section--tint" : "section"}
@@ -307,9 +323,11 @@ export default async function LocationPage({ params }: PageProps) {
         className={guidesTinted ? "section" : "section section--tint"}
         aria-labelledby="location-faqs"
       >
-        <div className="shell prose">
-          <h2 id="location-faqs">{location.name} FAQs</h2>
-          <FaqList faqs={location.faqs} />
+        <div className="shell">
+          <h2 id="location-faqs" className="stack-title stack-title--center">
+            {location.name} FAQs
+          </h2>
+          <FaqAccordion faqs={location.faqs} />
         </div>
       </section>
 

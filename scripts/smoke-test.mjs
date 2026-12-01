@@ -2210,8 +2210,12 @@ check(
       (data) => data?.["@type"] === "FAQPage",
     );
     const questions = faqSchema?.mainEntity ?? [];
-    const visibleQuestions = (html.match(/<dt>/g) ?? []).length;
-    return questions.length >= 4 && visibleQuestions >= questions.length;
+    // The questions are the summaries of the FAQ accordion. Glossary terms
+    // elsewhere on the page are `<dt>` too, so only the accordion counts.
+    const accordion =
+      html.match(/<div class="faq-accordion">([\s\S]*?)<\/div>/)?.[1] ?? "";
+    const visibleQuestions = (accordion.match(/<summary>/g) ?? []).length;
+    return questions.length >= 4 && visibleQuestions === questions.length;
   }),
 );
 check(

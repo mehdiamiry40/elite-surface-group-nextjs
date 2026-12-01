@@ -6,7 +6,8 @@ import { business } from "@/content/business";
 import { heroCopy, heroSlides } from "@/content/home";
 import { blurProps } from "@/lib/lcp-blur";
 
-const HERO_SIZES = "(max-width: 1280px) 100vw, 1220px";
+// The photograph fills the viewport width at every size.
+const HERO_SIZES = "100vw";
 const HERO_QUALITY = 75;
 
 export default function Hero() {
@@ -43,52 +44,49 @@ export default function Hero() {
   });
 
   return (
-    <section className="hero" aria-label="Introduction">
-      <div className="shell">
+    <section className="photo-hero" aria-label="Introduction">
+      <div className="photo-hero__media">
+        <picture>
+          <source
+            media="(max-width: 767px)"
+            sizes={mobile.sizes}
+            srcSet={mobile.srcSet}
+          />
+          <Image
+            className="photo-hero__image"
+            src={slide.image}
+            alt={slide.alt}
+            fill
+            sizes={HERO_SIZES}
+            quality={HERO_QUALITY}
+            loading="eager"
+            fetchPriority="high"
+            {...blurProps(slide.image)}
+          />
+        </picture>
+      </div>
+
+      <div className="shell photo-hero__inner">
         <h1>
           {/* Inline spans, not blocks: the authored break is the preferred
               one, but a line that no longer fits rebalances instead of
               overflowing or orphaning its last word. */}
           {heroCopy.titleLines.map((line, index) => (
-            <span className="hero__headline-line" key={line}>
+            <span className="photo-hero__line" key={line}>
               {index > 0 ? " " : null}
               {line}
             </span>
           ))}
         </h1>
-
-        <div className="hero__media">
-          <picture>
-            <source
-              media="(max-width: 767px)"
-              sizes={mobile.sizes}
-              srcSet={mobile.srcSet}
-            />
-            <Image
-              className="hero__image"
-              src={slide.image}
-              alt={slide.alt}
-              fill
-              sizes={HERO_SIZES}
-              quality={HERO_QUALITY}
-              loading="eager"
-              fetchPriority="high"
-              {...blurProps(slide.image)}
-            />
-          </picture>
-        </div>
-
-        <div className="hero__foot">
-          <p>{heroCopy.body}</p>
-          <div className="hero__actions">
-            <QuoteButton>Get a free quote</QuoteButton>
-            {/* The header hides the phone number below 1024px, so the hero
-                carries the tap-to-call for high-intent mobile visitors. */}
-            <a className="hero__call" href={`tel:${business.phone}`}>
-              <PhoneIcon size={16} />
-              <span>{business.phoneDisplay}</span>
-            </a>
-          </div>
+        <p>{heroCopy.body}</p>
+        <div className="photo-hero__actions">
+          <QuoteButton className="btn btn--solid">Get a free quote</QuoteButton>
+          {/* The header hides the phone number below 1024px, so the hero
+              carries the tap-to-call for high-intent mobile visitors. */}
+          <a className="photo-hero__call" href={`tel:${business.phone}`}>
+            <PhoneIcon size={16} />
+            <span>{business.phoneDisplay}</span>
+          </a>
         </div>
       </div>
     </section>

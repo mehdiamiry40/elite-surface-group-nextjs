@@ -96,40 +96,60 @@ function renderFormat(format: SectionFormat) {
 export default function ServiceSections({
   sections,
   startTinted = false,
+  collapsible = false,
 }: {
   sections: readonly ServiceSection[];
   startTinted?: boolean;
+  /**
+   * Draws each section as a closed `<details>` with its heading as the
+   * summary, so the page opens as a list of topics. The copy stays in the
+   * document either way.
+   */
+  collapsible?: boolean;
 }) {
   return (
     <>
       {sections.map((section, index) => {
         const tinted = (index % 2 === 0) === startTinted;
+        const heading = <h2 id={section.id}>{section.heading}</h2>;
+        const body = (
+          <>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>
+                <RichText text={paragraph} />
+              </p>
+            ))}
+            {section.bullets ? <TickList items={section.bullets} /> : null}
+            {section.formats?.map((format, formatIndex) => (
+              <SectionFormatBlock
+                key={format.id ?? `${section.id}-format-${formatIndex}`}
+                format={format}
+              />
+            ))}
+            {section.closing?.map((paragraph) => (
+              <p key={paragraph}>
+                <RichText text={paragraph} />
+              </p>
+            ))}
+          </>
+        );
         return (
           <section
             key={section.id}
             className={tinted ? "section section--tint" : "section"}
             aria-labelledby={section.id}
           >
-            <div className="shell prose">
-              <h2 id={section.id}>{section.heading}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
-              ))}
-              {section.bullets ? <TickList items={section.bullets} /> : null}
-              {section.formats?.map((format, formatIndex) => (
-                <SectionFormatBlock
-                  key={format.id ?? `${section.id}-format-${formatIndex}`}
-                  format={format}
-                />
-              ))}
-              {section.closing?.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
-              ))}
-            </div>
+            {collapsible ? (
+              <details className="topic">
+                <summary className="shell prose">{heading}</summary>
+                <div className="shell prose topic__body">{body}</div>
+              </details>
+            ) : (
+              <div className="shell prose">
+                {heading}
+                {body}
+              </div>
+            )}
           </section>
         );
       })}

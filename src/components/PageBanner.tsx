@@ -19,6 +19,10 @@ type PageBannerProps = {
   crumbs?: readonly Crumb[];
 };
 
+/**
+ * Inner-page banner: the photograph fills the band and the breadcrumb and
+ * title sit over its darkened lower edge.
+ */
 export default function PageBanner({
   title,
   image,
@@ -27,8 +31,22 @@ export default function PageBanner({
 }: PageBannerProps) {
   return (
     // Long article titles drop a size so they stay within three lines.
-    <section className={title.length > 42 ? "banner banner--long" : "banner"}>
-      <div className="shell">
+    <section
+      className={title.length > 42 ? "page-hero page-hero--long" : "page-hero"}
+    >
+      <div className="page-hero__media">
+        <Image
+          src={image}
+          alt={imageAlt ?? ""}
+          fill
+          sizes="100vw"
+          priority
+          fetchPriority="high"
+          aria-hidden={imageAlt ? undefined : true}
+          {...blurProps(image)}
+        />
+      </div>
+      <div className="shell page-hero__inner">
         {crumbs?.length ? (
           <nav className="crumbs" aria-label="Breadcrumb">
             <ol>
@@ -50,18 +68,6 @@ export default function PageBanner({
           </nav>
         ) : null}
         <h1>{title}</h1>
-        <div className="banner__media">
-          <Image
-            src={image}
-            alt={imageAlt ?? ""}
-            fill
-            sizes="(max-width: 1280px) 100vw, 1220px"
-            priority
-            fetchPriority="high"
-            aria-hidden={imageAlt ? undefined : true}
-            {...blurProps(image)}
-          />
-        </div>
       </div>
     </section>
   );

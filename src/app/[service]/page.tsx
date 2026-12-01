@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ContactSection from "@/components/ContactSection";
+import OpenTargetDetails from "@/components/OpenTargetDetails";
 import PageBanner from "@/components/PageBanner";
+import { PhotoGrid } from "@/components/photos";
 import QuoteButton from "@/components/QuoteButton";
 import { CtaBand } from "@/components/CtaBand";
 import ServiceSections from "@/components/ServiceSections";
 import {
-  FaqList,
+  FaqAccordion,
   ProjectLinks,
-  SectionContents,
   ServiceCards,
-  TickList,
 } from "@/components/sections";
 import { bannerImages } from "@/content/pages";
+import { serviceGallery } from "@/content/photo-sets";
 import { projects } from "@/content/projects";
 import { samePhotograph } from "@/lib/photographs";
 import { services, type Service } from "@/content/services";
@@ -25,7 +25,6 @@ import {
 } from "@/components/JsonLd";
 import { business } from "@/content/business";
 import { ogCard, pageMetadata } from "@/lib/seo";
-import { blurProps } from "@/lib/lcp-blur";
 
 type PageProps = {
   params: Promise<{ service: string }>;
@@ -73,40 +72,14 @@ export default async function ServicePage({ params }: PageProps) {
     .filter((project) => project.service === service.slug)
     .slice(0, 3);
   const banner = bannerImages[`/${service.slug}`];
-  // The service photograph and the banner file are the same shot. The banner
-  // keeps it; the intro underneath does not show it again.
-  const introRepeatsBanner = samePhotograph(service.image, banner);
+  // The service photograph and the banner file are the same shot, so the
+  // banner carries its alt text and the introduction shows other photographs.
+  const bannerIsServicePhoto = samePhotograph(service.image, banner);
+  const gallery = serviceGallery[service.slug].filter(
+    (tile) => !samePhotograph(tile.image, banner),
+  );
   const sections = service.sections ?? [];
   const faqsHeading = service.headings?.faqs ?? `${service.name} FAQs`;
-
-  const intro = (
-    <>
-      <h2 id="service-intro">
-        {service.headings?.intro ?? (
-          <>{service.name} services across Adelaide</>
-        )}
-      </h2>
-      {service.intro.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-      <div className="service-intro__actions">
-        <QuoteButton>Request a {serviceLabel} quote</QuoteButton>
-      </div>
-      <ul className="related-links">
-        {service.relatedLinks.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href}>{link.label}</Link>
-          </li>
-        ))}
-      </ul>
-      {sections.length ? (
-        <SectionContents
-          sections={sections}
-          extra={[{ id: "service-faqs", label: faqsHeading }]}
-        />
-      ) : null}
-    </>
-  );
 
   return (
     <>
@@ -121,42 +94,68 @@ export default async function ServicePage({ params }: PageProps) {
       <PageBanner
         title={service.bannerTitle}
         image={banner}
-        imageAlt={introRepeatsBanner ? service.imageAlt : undefined}
+        imageAlt={bannerIsServicePhoto ? service.imageAlt : undefined}
         crumbs={[
           { label: "Services", href: "/services" },
           { label: service.name },
         ]}
       />
 
+      <OpenTargetDetails />
+
       <section className="section" aria-labelledby="service-intro">
-        {introRepeatsBanner ? (
-          <div className="shell service-intro">{intro}</div>
-        ) : (
-          <div className="shell split">
-            <div className="split__media">
-              <Image
-                src={service.image}
-                alt={service.imageAlt}
-                width={service.imageWidth}
-                height={service.imageHeight}
-                sizes="(max-width: 767px) 100vw, 560px"
-                {...blurProps(service.image)}
-              />
+        <div className="shell service-lead">
+          <div className="service-lead__copy">
+            <h2 id="service-intro">
+              {service.headings?.intro ?? (
+                <>{service.name} services across Adelaide</>
+              )}
+            </h2>
+            {service.intro.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <div className="service-intro__actions">
+              <QuoteButton>Request a {serviceLabel} quote</QuoteButton>
             </div>
-            <div className="split__body">{intro}</div>
+            <ul className="related-links">
+              {service.relatedLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href}>{link.label}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        )}
+          <PhotoGrid
+            tiles={gallery}
+            layout="trio"
+            sizes="(max-width: 899px) 100vw, 50vw"
+          />
+        </div>
       </section>
 
-      <section className="section section--tint" aria-labelledby="service-detail">
-        <div className="shell prose">
-          <h2 id="service-detail">How we approach {serviceLabel}</h2>
-          {service.detail.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          <p>{service.benefitsLead}</p>
-          <TickList items={service.benefits} />
-          <p style={{ marginTop: 24 }}>{service.closing}</p>
+      <section
+        className="section section--tint service-approach"
+        aria-labelledby="service-detail"
+      >
+        <div className="shell">
+          <h2 id="service-detail" className="stack-title">
+            How we approach {serviceLabel}
+          </h2>
+          <p className="benefit-lead">{service.benefitsLead}</p>
+          <ul className="benefit-tiles">
+            {service.benefits.map((benefit) => (
+              <li key={benefit}>{benefit}</li>
+            ))}
+          </ul>
+          <details className="read-more">
+            <summary>More on our approach</summary>
+            <div className="prose">
+              {service.detail.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              <p>{service.closing}</p>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -167,41 +166,47 @@ export default async function ServicePage({ params }: PageProps) {
         id={`${service.slug}-project-details`}
       />
 
-      {/* The approach block and the project links above are both tinted, so
-          the first long-form section starts plain and they alternate from
-          there. */}
-      <ServiceSections sections={sections} />
+      {sections.length ? (
+        <div className="topic-stack">
+          <div className="shell">
+            <p className="topic-stack__lead">
+              {service.name} in detail. Open a topic to read it.
+            </p>
+          </div>
+          <ServiceSections sections={sections} collapsible />
+        </div>
+      ) : null}
 
-      <section
-        className={
-          sections.length % 2 === 1 ? "section section--tint" : "section"
-        }
-        aria-labelledby="service-faqs"
-      >
-        <div className="shell prose">
-          <h2 id="service-faqs">{faqsHeading}</h2>
-          <FaqList faqs={service.faqs} />
-          {service.guides ? (
-            <>
-              <h2 id="service-guides">{service.guides.heading}</h2>
-              <p>{service.guides.intro}</p>
-              <nav
-                className="guide-links"
-                aria-label={service.guides.heading}
-              >
-                {service.guides.links.map((link) => (
-                  <Link href={link.href} key={link.href} prefetch={false}>
-                    {link.label}
-                  </Link>
-                ))}
-                <Link className="guide-links__all" href="/resources/">
-                  View all resources
-                </Link>
-              </nav>
-            </>
-          ) : null}
+      <section className="section service-faqs" aria-labelledby="service-faqs">
+        <div className="shell">
+          <h2 id="service-faqs" className="stack-title stack-title--center">
+            {faqsHeading}
+          </h2>
+          <FaqAccordion faqs={service.faqs} />
         </div>
       </section>
+
+      {service.guides ? (
+        <section
+          className="section section--tint"
+          aria-labelledby="service-guides"
+        >
+          <div className="shell prose">
+            <h2 id="service-guides">{service.guides.heading}</h2>
+            <p>{service.guides.intro}</p>
+            <nav className="guide-links" aria-label={service.guides.heading}>
+              {service.guides.links.map((link) => (
+                <Link href={link.href} key={link.href} prefetch={false}>
+                  {link.label}
+                </Link>
+              ))}
+              <Link className="guide-links__all" href="/resources/">
+                View all resources
+              </Link>
+            </nav>
+          </div>
+        </section>
+      ) : null}
 
       <ServiceCards title="Other services" currentSlug={service.slug} />
 

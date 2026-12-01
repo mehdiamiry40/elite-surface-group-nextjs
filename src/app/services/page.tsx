@@ -36,7 +36,7 @@ export default function ServicesPage() {
         crumbs={[{ label: "Services" }]}
       />
 
-      <ServiceCards />
+      <ServiceCards withSummary />
 
       <section className="section" aria-labelledby="services-compare">
         <div className="shell">

@@ -17,7 +17,7 @@ export const heroCopy = {
    * the h1 balances its own wrapping when a line will not fit.
    */
   titleLines: ["Adelaide cladding,", "render, Hebel", "& walling"],
-  body: "One team for walls and exterior finishes on Adelaide homes, renovations and commercial builds — from the first quote to handover.",
+  body: "Walls and exterior finishes for Adelaide homes, renovations and commercial builds.",
   /** Short proof points shown under the hero actions. Facts only. */
   assurances: [
     "Obligation-free quotes",

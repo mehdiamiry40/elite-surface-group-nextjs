@@ -106,36 +106,6 @@ export function ContentSections({
   );
 }
 
-/** "On this page" list for a page built from content sections. */
-export function SectionContents({
-  sections,
-  extra = [],
-}: {
-  sections: readonly ContentSection[];
-  /** Further in-page targets listed after the content sections. */
-  extra?: readonly { id: string; label: string }[];
-}) {
-  return (
-    <nav className="article-toc" aria-label="On this page">
-      <strong>On this page</strong>
-      <ol>
-        {sections.map((section) => (
-          <li key={section.id}>
-            <a href={`#${section.id}`}>
-              {section.navLabel ?? section.heading}
-            </a>
-          </li>
-        ))}
-        {extra.map((item) => (
-          <li key={item.id}>
-            <a href={`#${item.id}`}>{item.label}</a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
 /* --------------------------------------------------------------- FAQ list */
 
 /** Visible question-and-answer list; pair with `FAQPageSchema` for the same data. */
@@ -149,6 +119,23 @@ export function FaqList({ faqs }: { faqs: readonly ServiceFaq[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * The same questions as a collapsed accordion, for pages that open short.
+ * Every answer stays in the document, so it still matches `FAQPageSchema`.
+ */
+export function FaqAccordion({ faqs }: { faqs: readonly ServiceFaq[] }) {
+  return (
+    <div className="faq-accordion">
+      {faqs.map((faq) => (
+        <details key={faq.question}>
+          <summary>{faq.question}</summary>
+          <p>{faq.answer}</p>
+        </details>
+      ))}
+    </div>
   );
 }
 
@@ -209,48 +196,61 @@ export function ProjectLinks({
   );
 }
 
-/* ----------------------------------------------------------- service cards */
+/* ----------------------------------------------------------- service tiles */
 
+/**
+ * The services as photo tiles: the service photograph with its name over the
+ * lower edge. The whole tile is one link, named by the service.
+ */
 export function ServiceCards({
   title = "Our services",
   currentSlug,
   withCta = false,
+  withSummary = false,
 }: {
   title?: string;
   currentSlug?: string;
-  /** Adds a "Get in touch" quote button under the cards. */
+  /** Adds a quote button beside the heading. */
   withCta?: boolean;
+  /** Shows each service's one-line summary under its name. */
+  withSummary?: boolean;
 }) {
   const shown = currentSlug
     ? services.filter((service) => service.slug !== currentSlug)
     : services;
 
   return (
-    <section className="section services-section">
+    <section className="section service-tiles-section">
       <div className="shell">
-        <h2 className="stack-title">{title}</h2>
-        <ul className={`grid grid--${shown.length === 3 ? "3" : "4"}`}>
+        <div className="stack-head">
+          <h2 className="stack-title">{title}</h2>
+          {withCta ? <QuoteButton>Get a free quote</QuoteButton> : null}
+        </div>
+        <ul className={`service-tiles service-tiles--${shown.length}`}>
           {shown.map((service) => (
-            <li key={service.slug} className="service-card">
+            <li key={service.slug} className="service-tile">
               <Link
-                className="service-card__link"
+                className="service-tile__link"
                 href={`/${service.slug}`}
                 prefetch={false}
               >
-                <ServiceGlyph slug={service.slug} />
-                <div className="service-card__body">
+                <Image
+                  src={service.image}
+                  alt=""
+                  width={service.imageWidth}
+                  height={service.imageHeight}
+                  sizes="(max-width: 767px) 50vw, 25vw"
+                  {...blurProps(service.image)}
+                />
+                <div className="service-tile__body">
+                  <ServiceGlyph slug={service.slug} size={28} />
                   <h3>{service.name}</h3>
-                  <p>{service.summary}</p>
+                  {withSummary ? <p>{service.summary}</p> : null}
                 </div>
               </Link>
             </li>
           ))}
         </ul>
-        {withCta ? (
-          <div className="services-section__cta">
-            <QuoteButton>Get in touch</QuoteButton>
-          </div>
-        ) : null}
       </div>
     </section>
   );

@@ -24,6 +24,7 @@ const contentSources = [
   "services.ts",
   "projects.ts",
   "resources.ts",
+  "photo-sets.ts",
 ].map((file) => readFileSync(path.join(contentDir, file), "utf8"));
 
 const paths = [

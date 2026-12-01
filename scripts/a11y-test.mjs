@@ -121,7 +121,7 @@ async function checkServiceAreaLayout(page, label) {
     });
 
     const serviceLinks = [
-      ...document.querySelectorAll(".services-section .service-card__link"),
+      ...document.querySelectorAll(".service-tiles .service-tile__link"),
     ].map((link) => ({
       width: link.getBoundingClientRect().width,
       noOverflow: link.scrollWidth <= link.clientWidth + 1,
