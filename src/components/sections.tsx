@@ -106,36 +106,6 @@ export function ContentSections({
   );
 }
 
-/** "On this page" list for a page built from content sections. */
-export function SectionContents({
-  sections,
-  extra = [],
-}: {
-  sections: readonly ContentSection[];
-  /** Further in-page targets listed after the content sections. */
-  extra?: readonly { id: string; label: string }[];
-}) {
-  return (
-    <nav className="article-toc" aria-label="On this page">
-      <strong>On this page</strong>
-      <ol>
-        {sections.map((section) => (
-          <li key={section.id}>
-            <a href={`#${section.id}`}>
-              {section.navLabel ?? section.heading}
-            </a>
-          </li>
-        ))}
-        {extra.map((item) => (
-          <li key={item.id}>
-            <a href={`#${item.id}`}>{item.label}</a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
 /* --------------------------------------------------------------- FAQ list */
 
 /** Visible question-and-answer list; pair with `FAQPageSchema` for the same data. */
@@ -149,6 +119,23 @@ export function FaqList({ faqs }: { faqs: readonly ServiceFaq[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * The same questions as a collapsed accordion, for pages that open short.
+ * Every answer stays in the document, so it still matches `FAQPageSchema`.
+ */
+export function FaqAccordion({ faqs }: { faqs: readonly ServiceFaq[] }) {
+  return (
+    <div className="faq-accordion">
+      {faqs.map((faq) => (
+        <details key={faq.question}>
+          <summary>{faq.question}</summary>
+          <p>{faq.answer}</p>
+        </details>
+      ))}
+    </div>
   );
 }
 

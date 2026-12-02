@@ -7653,3 +7653,381 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ======================================================================
+   Cleaner sections
+
+   The same layout and photographs, with less to read at once: body copy in
+   the proportional face, short icon blocks in place of tables and
+   paragraphs on the homepage, and long-form copy folded into topics that
+   open on request. Monospace stays for labels, navigation and buttons.
+   ====================================================================== */
+
+body {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 16px;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+.hero__foot p {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.trust-row ul,
+.icon-tiles,
+.fit-cards,
+.prep-chips,
+.benefit-tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* home: three facts under the hero */
+
+.trust-row {
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+
+.trust-row ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+  padding: 26px var(--gutter);
+}
+
+.trust-row li,
+.prep-chips li,
+.benefit-tiles li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.trust-row .feature-icon,
+.prep-chips .feature-icon,
+.benefit-tiles .feature-icon,
+.icon-tiles .feature-icon {
+  flex: none;
+  margin: 0;
+  background: var(--blue);
+  color: var(--white);
+}
+
+.trust-row strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.trust-row span {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+
+/* home: about, four short points beside one photograph */
+
+.about-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 40px 72px;
+  align-items: center;
+}
+
+.about-split .stack-title {
+  margin-bottom: 18px;
+}
+
+.about-split__lead {
+  max-width: 52ch;
+  margin: 0 0 30px;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.about-split__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.icon-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.icon-tiles li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px;
+  background: var(--tint);
+}
+
+.icon-tiles h3 {
+  margin: 6px 0 0;
+  font-size: 17px;
+}
+
+.icon-tiles p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* home: a situation and the service that usually suits it */
+
+.fit-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fit-cards li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 18px;
+  border-top: 3px solid var(--blue);
+  padding: 22px;
+  background: var(--white);
+}
+
+.fit-cards h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.fit-cards p {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.fit-cards p svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--blue);
+}
+
+.fit-cards a {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* home: what to have ready, as six labelled icons */
+
+.prep-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.prep-chips li {
+  border: 1px solid var(--line);
+  padding: 16px 18px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* FAQ answers read in the proportional face */
+
+.faq-accordion p {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.service-faqs {
+  border-top: 1px solid var(--line);
+}
+
+/* service page: benefits as icon tiles, the detail behind a toggle */
+
+.benefit-lead {
+  max-width: 60ch;
+  margin: -16px 0 26px;
+  font-size: 17px;
+}
+
+.benefit-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.benefit-tiles li {
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 22px 22px 26px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.read-more {
+  margin-top: 28px;
+}
+
+.read-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid currentcolor;
+  color: var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.read-more > summary::-webkit-details-marker,
+.topic > summary::-webkit-details-marker {
+  display: none;
+}
+
+.read-more > summary::after {
+  content: "+";
+  color: var(--blue);
+  font-size: 18px;
+}
+
+.read-more[open] > summary::after {
+  content: "−";
+}
+
+.read-more .prose {
+  margin-top: 22px;
+}
+
+/* long-form copy as topics that open on request */
+
+.topic-stack {
+  border-top: 1px solid var(--line);
+  padding-block: 72px;
+}
+
+.topic-stack__lead {
+  max-width: 900px;
+  margin: 0 auto 22px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.topic-stack > .section,
+.topic-stack > .section--tint {
+  padding-block: 0;
+  background: transparent;
+}
+
+.topic-stack .shell.prose,
+.topic-stack .shell.block-wide {
+  max-width: 956px;
+}
+
+.topic > summary {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+
+.topic > summary h2 {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding: 22px 52px 22px 0;
+  font-size: clamp(19px, 1.9vw, 25px);
+  line-height: 1.25;
+}
+
+.topic > summary::after {
+  content: "+";
+  position: absolute;
+  top: 15px;
+  right: calc(var(--gutter) + 4px);
+  color: var(--blue);
+  font-family: var(--font-mono), monospace;
+  font-size: 26px;
+}
+
+.topic[open] > summary::after {
+  content: "−";
+}
+
+.topic > summary:hover h2 {
+  color: var(--blue);
+}
+
+.topic__body {
+  padding-bottom: 44px;
+}
+
+.topic-stack > .section:last-child .topic:not([open]) > summary h2 {
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 1023px) {
+  .fit-cards,
+  .benefit-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .about-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prep-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .trust-row ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 22px var(--gutter);
+  }
+
+  .topic-stack {
+    padding-block: 48px;
+  }
+}
+
+@media (max-width: 479px) {
+  .fit-cards,
+  .benefit-tiles,
+  .prep-chips,
+  .icon-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

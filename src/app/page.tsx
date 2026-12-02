@@ -1,18 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import ContactSection from "@/components/ContactSection";
-import {
-  Checklist,
-  ComparisonTable,
-  DecisionGuide,
-} from "@/components/ContentBlocks";
+import FeatureIcon, { type FeatureIconName } from "@/components/FeatureIcon";
 import Hero from "@/components/Hero";
 import { FAQPageSchema } from "@/components/JsonLd";
 import QuoteButton from "@/components/QuoteButton";
 import ScrollStrip from "@/components/ScrollStrip";
 import { ArrowRightIcon } from "@/components/icons";
-import { ServiceCards } from "@/components/sections";
-import { consultation, welcome } from "@/content/home";
+import RichText from "@/components/RichText";
+import { FaqAccordion, ServiceCards } from "@/components/sections";
+import { consultation, process, trustPoints, welcome } from "@/content/home";
 import { getLocation } from "@/content/locations";
 import {
   enquiryChecklist,
@@ -20,10 +17,7 @@ import {
 } from "@/content/project-planning";
 import { projectCards } from "@/content/projects";
 import { featuredResourceGuides } from "@/content/resources";
-import {
-  homeServiceDecisions,
-  serviceComparison,
-} from "@/content/service-comparison";
+import { homeServiceDecisions } from "@/content/service-comparison";
 import { services, type ServiceFaq } from "@/content/services";
 import { blurProps } from "@/lib/lcp-blur";
 import { pageMetadata } from "@/lib/seo";
@@ -45,16 +39,39 @@ const homeFaqs: readonly ServiceFaq[] = [
   ...(adelaideCoverageFaq ? [adelaideCoverageFaq] : []),
 ];
 
-const aboutImages = {
-  small: projectCards.find((p) => p.slug === "rendered-window-reveal-detail"),
-  large: projectCards.find((p) => p.slug === "two-storey-exterior-render"),
-};
+const aboutImage = projectCards.find(
+  (p) => p.slug === "two-storey-exterior-render",
+);
+
+/** One icon per pre-quote detail, in the order of `enquiryChecklist`. */
+const enquiryIcons: readonly FeatureIconName[] = [
+  "pin",
+  "hardhat",
+  "clipboard",
+  "camera",
+  "layers",
+  "clock",
+];
 
 export default function HomePage() {
   return (
     <>
       <FAQPageSchema faqs={homeFaqs} />
       <Hero />
+
+      <section className="trust-row" aria-label="At a glance">
+        <ul className="shell">
+          {trustPoints.map((point) => (
+            <li key={point.title}>
+              <FeatureIcon name={point.icon} small />
+              <div>
+                <strong>{point.title}</strong>
+                <span>{point.body}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <ServiceCards withCta />
 
@@ -111,54 +128,48 @@ export default function HomePage() {
       </section>
 
       <section className="section home-about" aria-labelledby="about-title">
-        <div className="shell">
-          <h2 id="about-title" className="home-about__title">
-            One team for the whole wall
-          </h2>
-          <div className="home-about__grid">
-            <div className="home-about__copy">
-              {aboutImages.small ? (
-                <Image
-                  className="home-about__small"
-                  src={aboutImages.small.image}
-                  alt={aboutImages.small.alt}
-                  width={aboutImages.small.width}
-                  height={aboutImages.small.height}
-                  sizes="(max-width: 767px) 60vw, 240px"
-                  {...blurProps(aboutImages.small.image)}
-                />
-              ) : null}
-              {welcome.body.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+        <div className="shell about-split">
+          <div>
+            <h2 id="about-title" className="stack-title">
+              One team for the whole wall
+            </h2>
+            <p className="about-split__lead">{welcome.body[0]}</p>
+            <ol className="icon-tiles">
+              {process.steps.map((step) => (
+                <li key={step.title}>
+                  <FeatureIcon name={step.icon} small />
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </li>
               ))}
-              <div className="home-about__links">
-                <Link className="mono-link" href="/about/">
-                  About us
-                  <ArrowRightIcon />
-                </Link>
-                <Link className="mono-link" href="/locations/adelaide/">
-                  Adelaide service area
-                  <ArrowRightIcon />
-                </Link>
-              </div>
+            </ol>
+            <div className="home-about__links">
+              <Link className="mono-link" href="/about/">
+                About us
+                <ArrowRightIcon />
+              </Link>
+              <Link className="mono-link" href="/locations/adelaide/">
+                Adelaide service area
+                <ArrowRightIcon />
+              </Link>
             </div>
-            {aboutImages.large ? (
-              <Image
-                className="home-about__large"
-                src={aboutImages.large.image}
-                alt={aboutImages.large.alt}
-                width={aboutImages.large.width}
-                height={aboutImages.large.height}
-                sizes="(max-width: 767px) 100vw, 45vw"
-                {...blurProps(aboutImages.large.image)}
-              />
-            ) : null}
           </div>
+          {aboutImage ? (
+            <Image
+              className="about-split__image"
+              src={aboutImage.image}
+              alt={aboutImage.alt}
+              width={aboutImage.width}
+              height={aboutImage.height}
+              sizes="(max-width: 899px) 100vw, 45vw"
+              {...blurProps(aboutImage.image)}
+            />
+          ) : null}
         </div>
       </section>
 
       <section
-        className="section section--tint home-compare"
+        className="section section--tint"
         aria-labelledby="compare-title"
       >
         <div className="shell">
@@ -170,34 +181,23 @@ export default function HomePage() {
               Compare in detail
             </Link>
           </div>
-          <div className="prose">
-            <p>
-              Cladding, render, Hebel and walling are four different jobs that
-              often meet on the same wall. This table shows what each one
-              covers and where it is typically used. It lists no prices,
-              because a price follows the wall rather than a rate card.
-            </p>
-          </div>
-          <ComparisonTable {...serviceComparison} />
-
-          <div className="prose">
-            <h3 id="choose-title">
-              When to choose cladding, render, Hebel or walling
-            </h3>
-            <p>
-              Most enquiries start from a situation rather than a service.
-              These are four common ones, with what usually suits and what
-              still has to be confirmed on the wall itself.
-            </p>
-          </div>
-          <DecisionGuide
-            caption="Common situations and the service that usually suits"
-            rows={homeServiceDecisions}
-          />
+          <ul className="fit-cards">
+            {homeServiceDecisions.map((row) => (
+              <li key={row.situation}>
+                <h3>{row.situation}</h3>
+                <p>
+                  <ArrowRightIcon />
+                  <span>
+                    <RichText text={row.preference} />
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="section home-prequote" aria-labelledby="prequote-title">
+      <section className="section" aria-labelledby="prequote-title">
         <div className="shell">
           <div className="stack-head">
             <h2 id="prequote-title" className="stack-title">
@@ -207,19 +207,21 @@ export default function HomePage() {
               Full planning checklist
             </Link>
           </div>
-          <div className="prose">
-            <p>
-              Six details give us a clear picture of the job. You do not need
-              all of them to get in touch, and the{" "}
-              <Link href="/project-planning/">project planning page</Link> goes
-              through each one.
-            </p>
-          </div>
-          <Checklist items={enquiryChecklist} columns={2} />
+          <ul className="prep-chips">
+            {enquiryChecklist.map((item, index) => (
+              <li key={typeof item === "string" ? item : item.label}>
+                <FeatureIcon name={enquiryIcons[index] ?? "check"} small />
+                <span>{typeof item === "string" ? item : item.label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="section home-guides" aria-labelledby="home-resources-title">
+      <section
+        className="section section--tint home-guides"
+        aria-labelledby="home-resources-title"
+      >
         <div className="shell">
           <div className="stack-head">
             <h2 id="home-resources-title" className="stack-title">
@@ -264,14 +266,7 @@ export default function HomePage() {
           <h2 id="faq-title" className="stack-title stack-title--center">
             Common questions
           </h2>
-          <div className="faq-accordion">
-            {homeFaqs.map((faq, index) => (
-              <details key={faq.question} open={index === 0}>
-                <summary>{faq.question}</summary>
-                <p>{faq.answer}</p>
-              </details>
-            ))}
-          </div>
+          <FaqAccordion faqs={homeFaqs} />
         </div>
       </section>
 
