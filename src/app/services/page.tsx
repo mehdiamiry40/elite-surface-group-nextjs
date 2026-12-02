@@ -72,10 +72,13 @@ export default function ServicesPage() {
               the answer.
             </p>
           </div>
-          <DecisionGuide
-            caption="Which service suits which situation"
-            rows={serviceDecisions}
-          />
+          <details className="read-more">
+            <summary>Show the eight situations</summary>
+            <DecisionGuide
+              caption="Which service suits which situation"
+              rows={serviceDecisions}
+            />
+          </details>
           <div className="prose">
             <p>
               Still choosing between finishes or wall types? The{" "}

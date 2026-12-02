@@ -12,10 +12,10 @@ import {
 import { CtaBand } from "@/components/CtaBand";
 import ContactSection from "@/components/ContactSection";
 import RichText from "@/components/RichText";
+import OpenTargetDetails from "@/components/OpenTargetDetails";
 import {
-  FaqList,
+  FaqAccordion,
   ProjectLinks,
-  SectionContents,
   TickList,
 } from "@/components/sections";
 import { BreadcrumbSchema, FAQPageSchema } from "@/components/JsonLd";
@@ -114,44 +114,45 @@ function LocationSections({
 }) {
   return (
     <>
-      {sections.map((section, index) => {
+      {sections.map((section) => {
         const blocks = section.blocks ?? [];
         const wideBlocks = blocks.filter(isWide);
 
         return (
-          <section
-            key={section.id}
-            // The intro band above is plain, so the first of these is tinted.
-            className={index % 2 === 0 ? "section section--tint" : "section"}
-            aria-labelledby={section.id}
-          >
-            <div className="shell prose">
+          // Closed by default so the page opens as a grid of topic tiles;
+          // the copy stays in the document.
+          <details key={section.id} className="topic">
+            <summary>
               <h2 id={section.id}>{section.heading}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
-              ))}
-              {section.bullets ? <TickList items={section.bullets} /> : null}
-              {blocks
-                .filter((block) => !isWide(block))
-                .map((block, blockIndex) => (
-                  <LocationBlockView key={blockIndex} block={block} />
+            </summary>
+            <section className="section" aria-labelledby={section.id}>
+              <div className="shell prose">
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>
+                    <RichText text={paragraph} />
+                  </p>
                 ))}
-              {section.closing?.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
-              ))}
-            </div>
-            {wideBlocks.length > 0 ? (
-              <div className="shell block-wide">
-                {wideBlocks.map((block, blockIndex) => (
-                  <LocationBlockView key={blockIndex} block={block} />
+                {section.bullets ? <TickList items={section.bullets} /> : null}
+                {blocks
+                  .filter((block) => !isWide(block))
+                  .map((block, blockIndex) => (
+                    <LocationBlockView key={blockIndex} block={block} />
+                  ))}
+                {section.closing?.map((paragraph) => (
+                  <p key={paragraph}>
+                    <RichText text={paragraph} />
+                  </p>
                 ))}
               </div>
-            ) : null}
-          </section>
+              {wideBlocks.length > 0 ? (
+                <div className="shell block-wide">
+                  {wideBlocks.map((block, blockIndex) => (
+                    <LocationBlockView key={blockIndex} block={block} />
+                  ))}
+                </div>
+              ) : null}
+            </section>
+          </details>
         );
       })}
     </>
@@ -169,9 +170,6 @@ export default async function LocationPage({ params }: PageProps) {
   const otherLocations = locationPages.filter(
     (candidate) => candidate.slug !== location.slug,
   );
-  // The intro band is plain, so the first long-form section is tinted and the
-  // bands alternate from there (see `LocationSections`).
-  const guidesTinted = location.sections.length % 2 === 0;
 
   return (
     <>
@@ -182,6 +180,7 @@ export default async function LocationPage({ params }: PageProps) {
         ]}
       />
       <FAQPageSchema faqs={location.faqs} />
+      <OpenTargetDetails />
       <PageBanner
         title={location.bannerTitle}
         image={bannerImages[`/locations/${location.slug}`] ?? bannerImages["/locations"]}
@@ -217,20 +216,22 @@ export default async function LocationPage({ params }: PageProps) {
               </li>
             ))}
           </ul>
-          <SectionContents
-            sections={location.sections}
-            extra={[
-              { id: "location-guides", label: `${location.name} guides` },
-              { id: "location-faqs", label: `${location.name} FAQs` },
-            ]}
-          />
         </div>
       </section>
 
-      <LocationSections sections={location.sections} />
+      <section className="topic-stack" aria-labelledby="location-topics">
+        <div className="shell">
+          <h2 id="location-topics" className="stack-title">
+            {location.name} in detail
+          </h2>
+          <div className="topic-grid">
+            <LocationSections sections={location.sections} />
+          </div>
+        </div>
+      </section>
 
       <section
-        className={guidesTinted ? "section section--tint" : "section"}
+        className="section section--tint"
         aria-labelledby="location-guides"
       >
         <div className="shell prose">
@@ -304,12 +305,14 @@ export default async function LocationPage({ params }: PageProps) {
       </section>
 
       <section
-        className={guidesTinted ? "section" : "section section--tint"}
+        className="section"
         aria-labelledby="location-faqs"
       >
-        <div className="shell prose">
-          <h2 id="location-faqs">{location.name} FAQs</h2>
-          <FaqList faqs={location.faqs} />
+        <div className="shell">
+          <h2 id="location-faqs" className="stack-title stack-title--center">
+            {location.name} FAQs
+          </h2>
+          <FaqAccordion faqs={location.faqs} />
         </div>
       </section>
 

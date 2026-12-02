@@ -174,3 +174,31 @@ test("a table format passes its renamed columns and row links through", () => {
   assert.ok(html.includes("data-table--comparison"));
   assert.match(html, /<a href="\/render\/?">Render<\/a>/);
 });
+
+test("collapsible sections fold the same copy into closed topics", () => {
+  const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  for (const service of services) {
+    const sections = service.sections ?? [];
+    const flat = renderToStaticMarkup(<ServiceSections sections={sections} />);
+    const folded = renderToStaticMarkup(
+      <ServiceSections sections={sections} collapsible />,
+    );
+
+    // One closed topic per section, with the section heading as its summary
+    // so a link to the heading's id still lands on something visible.
+    assert.equal(count(folded, /<details class="topic">/g), sections.length);
+    assert.doesNotMatch(folded, /<details[^>]*\sopen\b/);
+    for (const section of sections) {
+      assert.ok(
+        folded.includes(`<summary><h2 id="${section.id}">`),
+        section.id,
+      );
+    }
+
+    // Nothing is dropped: the words and the tables are the same either way.
+    assert.equal(text(folded), text(flat), service.slug);
+    assert.equal(count(folded, /<table\b/g), count(flat, /<table\b/g));
+    assert.equal(count(folded, /<section\b/g), sections.length);
+  }
+});

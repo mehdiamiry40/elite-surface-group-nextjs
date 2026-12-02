@@ -3,16 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ContactSection from "@/components/ContactSection";
+import FeatureIcon, { type FeatureIconName } from "@/components/FeatureIcon";
+import OpenTargetDetails from "@/components/OpenTargetDetails";
 import PageBanner from "@/components/PageBanner";
 import QuoteButton from "@/components/QuoteButton";
 import { CtaBand } from "@/components/CtaBand";
 import ServiceSections from "@/components/ServiceSections";
 import {
-  FaqList,
+  FaqAccordion,
   ProjectLinks,
-  SectionContents,
   ServiceCards,
-  TickList,
 } from "@/components/sections";
 import { bannerImages } from "@/content/pages";
 import { projects } from "@/content/projects";
@@ -29,6 +29,17 @@ import { blurProps } from "@/lib/lcp-blur";
 
 type PageProps = {
   params: Promise<{ service: string }>;
+};
+
+/**
+ * One icon per benefit, in the order `services.ts` lists them. Decorative:
+ * the benefit's own words carry the meaning.
+ */
+const benefitIcons: Record<Service["slug"], readonly FeatureIconName[]> = {
+  cladding: ["home", "shield", "layers", "clock"],
+  render: ["search", "check", "layers", "ruler"],
+  hebel: ["layers", "home", "shield", "clock"],
+  walling: ["building", "hardhat", "ruler", "phone"],
 };
 
 /** Only the four service slugs resolve here; everything else 404s. */
@@ -99,12 +110,6 @@ export default async function ServicePage({ params }: PageProps) {
           </li>
         ))}
       </ul>
-      {sections.length ? (
-        <SectionContents
-          sections={sections}
-          extra={[{ id: "service-faqs", label: faqsHeading }]}
-        />
-      ) : null}
     </>
   );
 
@@ -118,6 +123,7 @@ export default async function ServicePage({ params }: PageProps) {
           { label: service.name, href: `/${service.slug}` },
         ]}
       />
+      <OpenTargetDetails />
       <PageBanner
         title={service.bannerTitle}
         image={banner}
@@ -148,15 +154,35 @@ export default async function ServicePage({ params }: PageProps) {
         )}
       </section>
 
-      <section className="section section--tint" aria-labelledby="service-detail">
-        <div className="shell prose">
-          <h2 id="service-detail">How we approach {serviceLabel}</h2>
-          {service.detail.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          <p>{service.benefitsLead}</p>
-          <TickList items={service.benefits} />
-          <p style={{ marginTop: 24 }}>{service.closing}</p>
+      <section
+        className="section section--tint"
+        aria-labelledby="service-detail"
+      >
+        <div className="shell">
+          <h2 id="service-detail" className="stack-title">
+            How we approach {serviceLabel}
+          </h2>
+          <p className="benefit-lead">{service.benefitsLead}</p>
+          <ul className="benefit-tiles">
+            {service.benefits.map((benefit, index) => (
+              <li key={benefit}>
+                <FeatureIcon
+                  name={benefitIcons[service.slug][index] ?? "check"}
+                  small
+                />
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
+          <details className="read-more">
+            <summary>More on our approach</summary>
+            <div className="prose">
+              {service.detail.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              <p>{service.closing}</p>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -167,41 +193,49 @@ export default async function ServicePage({ params }: PageProps) {
         id={`${service.slug}-project-details`}
       />
 
-      {/* The approach block and the project links above are both tinted, so
-          the first long-form section starts plain and they alternate from
-          there. */}
-      <ServiceSections sections={sections} />
+      {sections.length ? (
+        <section className="topic-stack" aria-labelledby="service-topics">
+          <div className="shell">
+            <h2 id="service-topics" className="stack-title">
+              {service.name} in detail
+            </h2>
+            <div className="topic-grid">
+              <ServiceSections sections={sections} collapsible />
+            </div>
+          </div>
+        </section>
+      ) : null}
 
-      <section
-        className={
-          sections.length % 2 === 1 ? "section section--tint" : "section"
-        }
-        aria-labelledby="service-faqs"
-      >
-        <div className="shell prose">
-          <h2 id="service-faqs">{faqsHeading}</h2>
-          <FaqList faqs={service.faqs} />
-          {service.guides ? (
-            <>
-              <h2 id="service-guides">{service.guides.heading}</h2>
-              <p>{service.guides.intro}</p>
-              <nav
-                className="guide-links"
-                aria-label={service.guides.heading}
-              >
-                {service.guides.links.map((link) => (
-                  <Link href={link.href} key={link.href} prefetch={false}>
-                    {link.label}
-                  </Link>
-                ))}
-                <Link className="guide-links__all" href="/resources/">
-                  View all resources
-                </Link>
-              </nav>
-            </>
-          ) : null}
+      <section className="section service-faqs" aria-labelledby="service-faqs">
+        <div className="shell">
+          <h2 id="service-faqs" className="stack-title stack-title--center">
+            {faqsHeading}
+          </h2>
+          <FaqAccordion faqs={service.faqs} />
         </div>
       </section>
+
+      {service.guides ? (
+        <section
+          className="section section--tint"
+          aria-labelledby="service-guides"
+        >
+          <div className="shell prose">
+            <h2 id="service-guides">{service.guides.heading}</h2>
+            <p>{service.guides.intro}</p>
+            <nav className="guide-links" aria-label={service.guides.heading}>
+              {service.guides.links.map((link) => (
+                <Link href={link.href} key={link.href} prefetch={false}>
+                  {link.label}
+                </Link>
+              ))}
+              <Link className="guide-links__all" href="/resources/">
+                View all resources
+              </Link>
+            </nav>
+          </div>
+        </section>
+      ) : null}
 
       <ServiceCards title="Other services" currentSlug={service.slug} />
 

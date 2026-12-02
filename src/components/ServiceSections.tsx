@@ -96,39 +96,59 @@ function renderFormat(format: SectionFormat) {
 export default function ServiceSections({
   sections,
   startTinted = false,
+  collapsible = false,
 }: {
   sections: readonly ServiceSection[];
   startTinted?: boolean;
+  /**
+   * Draws each section inside a closed `<details>` with its heading as the
+   * summary, so the page opens as a grid of topic tiles. The copy stays in
+   * the document either way.
+   */
+  collapsible?: boolean;
 }) {
   return (
     <>
       {sections.map((section, index) => {
         const tinted = (index % 2 === 0) === startTinted;
+        const heading = <h2 id={section.id}>{section.heading}</h2>;
+        const body = (
+          <>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>
+                <RichText text={paragraph} />
+              </p>
+            ))}
+            {section.bullets ? <TickList items={section.bullets} /> : null}
+            {section.formats?.map((format, formatIndex) => (
+              <SectionFormatBlock
+                key={format.id ?? `${section.id}-format-${formatIndex}`}
+                format={format}
+              />
+            ))}
+            {section.closing?.map((paragraph) => (
+              <p key={paragraph}>
+                <RichText text={paragraph} />
+              </p>
+            ))}
+          </>
+        );
+        const band = tinted ? "section section--tint" : "section";
+        if (collapsible) {
+          return (
+            <details key={section.id} className="topic">
+              <summary>{heading}</summary>
+              <section className={band} aria-labelledby={section.id}>
+                <div className="shell prose">{body}</div>
+              </section>
+            </details>
+          );
+        }
         return (
-          <section
-            key={section.id}
-            className={tinted ? "section section--tint" : "section"}
-            aria-labelledby={section.id}
-          >
+          <section key={section.id} className={band} aria-labelledby={section.id}>
             <div className="shell prose">
-              <h2 id={section.id}>{section.heading}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
-              ))}
-              {section.bullets ? <TickList items={section.bullets} /> : null}
-              {section.formats?.map((format, formatIndex) => (
-                <SectionFormatBlock
-                  key={format.id ?? `${section.id}-format-${formatIndex}`}
-                  format={format}
-                />
-              ))}
-              {section.closing?.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
-              ))}
+              {heading}
+              {body}
             </div>
           </section>
         );
