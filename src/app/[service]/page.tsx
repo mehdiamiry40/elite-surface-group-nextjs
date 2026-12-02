@@ -194,14 +194,16 @@ export default async function ServicePage({ params }: PageProps) {
       />
 
       {sections.length ? (
-        <div className="topic-stack">
+        <section className="topic-stack" aria-labelledby="service-topics">
           <div className="shell">
-            <p className="topic-stack__lead">
-              {service.name} in detail. Open a topic to read it.
-            </p>
+            <h2 id="service-topics" className="stack-title">
+              {service.name} in detail
+            </h2>
+            <div className="topic-grid">
+              <ServiceSections sections={sections} collapsible />
+            </div>
           </div>
-          <ServiceSections sections={sections} collapsible />
-        </div>
+        </section>
       ) : null}
 
       <section className="section service-faqs" aria-labelledby="service-faqs">

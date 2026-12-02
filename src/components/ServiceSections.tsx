@@ -101,9 +101,9 @@ export default function ServiceSections({
   sections: readonly ServiceSection[];
   startTinted?: boolean;
   /**
-   * Draws each section as a closed `<details>` with its heading as the
-   * summary, so the page opens as a list of topics. The copy stays in the
-   * document either way.
+   * Draws each section inside a closed `<details>` with its heading as the
+   * summary, so the page opens as a grid of topic tiles. The copy stays in
+   * the document either way.
    */
   collapsible?: boolean;
 }) {
@@ -133,23 +133,23 @@ export default function ServiceSections({
             ))}
           </>
         );
+        const band = tinted ? "section section--tint" : "section";
+        if (collapsible) {
+          return (
+            <details key={section.id} className="topic">
+              <summary>{heading}</summary>
+              <section className={band} aria-labelledby={section.id}>
+                <div className="shell prose">{body}</div>
+              </section>
+            </details>
+          );
+        }
         return (
-          <section
-            key={section.id}
-            className={tinted ? "section section--tint" : "section"}
-            aria-labelledby={section.id}
-          >
-            {collapsible ? (
-              <details className="topic">
-                <summary className="shell prose">{heading}</summary>
-                <div className="shell prose topic__body">{body}</div>
-              </details>
-            ) : (
-              <div className="shell prose">
-                {heading}
-                {body}
-              </div>
-            )}
+          <section key={section.id} className={band} aria-labelledby={section.id}>
+            <div className="shell prose">
+              {heading}
+              {body}
+            </div>
           </section>
         );
       })}

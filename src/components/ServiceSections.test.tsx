@@ -191,9 +191,7 @@ test("collapsible sections fold the same copy into closed topics", () => {
     assert.doesNotMatch(folded, /<details[^>]*\sopen\b/);
     for (const section of sections) {
       assert.ok(
-        folded.includes(
-          `<summary class="shell prose"><h2 id="${section.id}">`,
-        ),
+        folded.includes(`<summary><h2 id="${section.id}">`),
         section.id,
       );
     }

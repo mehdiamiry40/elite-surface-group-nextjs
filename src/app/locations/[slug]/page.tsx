@@ -114,24 +114,19 @@ function LocationSections({
 }) {
   return (
     <>
-      {sections.map((section, index) => {
+      {sections.map((section) => {
         const blocks = section.blocks ?? [];
         const wideBlocks = blocks.filter(isWide);
 
         return (
-          <section
-            key={section.id}
-            // The intro band above is plain, so the first of these is tinted.
-            className={index % 2 === 0 ? "section section--tint" : "section"}
-            aria-labelledby={section.id}
-          >
-            {/* Closed by default so the page opens as a list of topics; the
-                copy stays in the document. */}
-            <details className="topic">
-              <summary className="shell prose">
-                <h2 id={section.id}>{section.heading}</h2>
-              </summary>
-              <div className="shell prose topic__body">
+          // Closed by default so the page opens as a grid of topic tiles;
+          // the copy stays in the document.
+          <details key={section.id} className="topic">
+            <summary>
+              <h2 id={section.id}>{section.heading}</h2>
+            </summary>
+            <section className="section" aria-labelledby={section.id}>
+              <div className="shell prose">
                 {section.paragraphs.map((paragraph) => (
                   <p key={paragraph}>
                     <RichText text={paragraph} />
@@ -150,14 +145,14 @@ function LocationSections({
                 ))}
               </div>
               {wideBlocks.length > 0 ? (
-                <div className="shell block-wide topic__body">
+                <div className="shell block-wide">
                   {wideBlocks.map((block, blockIndex) => (
                     <LocationBlockView key={blockIndex} block={block} />
                   ))}
                 </div>
               ) : null}
-            </details>
-          </section>
+            </section>
+          </details>
         );
       })}
     </>
@@ -175,9 +170,6 @@ export default async function LocationPage({ params }: PageProps) {
   const otherLocations = locationPages.filter(
     (candidate) => candidate.slug !== location.slug,
   );
-  // The intro band is plain, so the first long-form section is tinted and the
-  // bands alternate from there (see `LocationSections`).
-  const guidesTinted = location.sections.length % 2 === 0;
 
   return (
     <>
@@ -227,17 +219,19 @@ export default async function LocationPage({ params }: PageProps) {
         </div>
       </section>
 
-      <div className="topic-stack">
+      <section className="topic-stack" aria-labelledby="location-topics">
         <div className="shell">
-          <p className="topic-stack__lead">
-            {location.name} in detail. Open a topic to read it.
-          </p>
+          <h2 id="location-topics" className="stack-title">
+            {location.name} in detail
+          </h2>
+          <div className="topic-grid">
+            <LocationSections sections={location.sections} />
+          </div>
         </div>
-        <LocationSections sections={location.sections} />
-      </div>
+      </section>
 
       <section
-        className={guidesTinted ? "section section--tint" : "section"}
+        className="section section--tint"
         aria-labelledby="location-guides"
       >
         <div className="shell prose">
@@ -311,7 +305,7 @@ export default async function LocationPage({ params }: PageProps) {
       </section>
 
       <section
-        className={guidesTinted ? "section" : "section section--tint"}
+        className="section"
         aria-labelledby="location-faqs"
       >
         <div className="shell">
