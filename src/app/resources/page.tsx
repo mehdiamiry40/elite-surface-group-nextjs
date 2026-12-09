@@ -177,7 +177,6 @@ export default function ResourcesPage() {
                         {guide.title}
                       </Link>
                     </h3>
-                    <p>{guide.summary}</p>
                     <div className="blog-card__footer">
                       <span>{guide.readingTime}</span>
                       <Link

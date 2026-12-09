@@ -7162,10 +7162,6 @@ body {
   margin-top: 64px;
 }
 
-.gallery__caption p:not(.gallery__meta) {
-  display: none;
-}
-
 .gallery__caption h3 {
   margin-bottom: 8px;
 }
@@ -7178,10 +7174,6 @@ body {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.blog-card__content > p {
-  display: none;
 }
 
 .blog-card h3,
