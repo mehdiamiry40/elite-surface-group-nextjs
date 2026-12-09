@@ -65,7 +65,6 @@ export default function ProjectGallery({ items }: ProjectGalleryProps) {
               <h3>
                 <Link href={`/projects/${item.slug}/`}>{item.title}</Link>
               </h3>
-              <p>{item.summary}</p>
               <Link className="gallery__cta" href={`/projects/${item.slug}/`}>
                 View case study
               </Link>
